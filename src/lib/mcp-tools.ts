@@ -23,6 +23,7 @@ import { getJob, listJobs, snapshotOf } from "./jobs";
 import { STATUSES, setStatus, trackerFor } from "./applications";
 import { FULL_PAGE_WORDS, MIN_MATCH, RESUME_RULES, ResumeInput, resumeProblems } from "./resume";
 import { fitCheck } from "./fit";
+import { levelsFor } from "./profile";
 import { browserClick, browserMarkReady, browserOpen, browserOpenApplication, browserRead, browserReady, browserTabs, browserType, browserUploadResume } from "./browser";
 
 // Composio-style: account data is read live when the AI asks. Only save_resume and the
@@ -77,16 +78,18 @@ export function buildMcpServer(userId: ObjectId) {
       country: z.enum(["IN", "US", "ALL"]).optional().describe("IN = jobs in India (the default), US = jobs in the United States, ALL = both. If the user wants US jobs or says they will relocate, pass US or ALL."),
       workplace: z.enum(["Remote", "Hybrid", "Onsite"]).optional(),
       sponsors_visa: z.boolean().optional().describe("true = only jobs that state they sponsor visas"),
-      level: z.array(z.enum(["entry", "mid", "senior"])).max(3).optional().describe("Seniority. mid also covers postings that state no level. For freshers and new graduates pass [\"entry\"]."),
+      level: z.array(z.enum(["entry", "mid", "senior"])).max(3).optional().describe("Seniority. mid also covers postings that state no level. Left out = the levels that fit the user's profile. Pass all three only if the user asks for every level."),
       max_experience_years: z.number().int().min(0).max(30).optional().describe("Postings that state no years count as 0, so prefer level to find junior jobs."),
       limit: z.number().int().min(1).max(50).default(20),
     },
     annotations: { readOnlyHint: true },
   }, async ({ query, country, workplace, sponsors_visa, level, max_experience_years, limit }) => {
     const d = await db();
+    const me = level ? null : await d.collection("users").findOne({ _id: userId }, { projection: { "profile.level": 1 } });
+    const levels = level ?? levelsFor(me?.profile?.level);
     // shortcut: ranks the 200 newest matching jobs in memory (the service's cap); rank inside the service if the pool outgrows that.
     const [found, facts] = await Promise.all([
-      listJobs({ q: query, country, workplace, sponsors_visa: sponsors_visa || undefined, level: level?.join(","), max_experience_years, full: 1, limit: 200 }),
+      listJobs({ q: query, country, workplace, sponsors_visa: sponsors_visa || undefined, level: levels?.join(","), max_experience_years, full: 1, limit: 200 }),
       d.collection("facts").find({ userId, private: { $ne: true } }, { projection: { text: 1, detail: 1, links: 1 } }).toArray(),
     ]);
     if ("error" in found) return fail(found.error);

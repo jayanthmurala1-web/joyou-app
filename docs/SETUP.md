@@ -57,7 +57,7 @@ With Docker, these go in `.env` next to `docker-compose.yml`. From source, they 
 
 | Feature | Variables | Where to get them |
 |---|---|---|
-| Read resume and LinkedIn PDFs | `GEMINI_API_KEY` | Google AI Studio |
+| Read resume and LinkedIn PDFs (or add a Gemini key in Settings) | `GEMINI_API_KEY` | Google AI Studio |
 | Connect GitHub | `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` | GitHub → Settings → Developer settings → OAuth Apps. Callback: `<APP_URL>/api/connect/github/callback` |
 | Gmail, Calendar, Notion and more | `COMPOSIO_API_KEY` | Composio dashboard. Use a project key (`ak_...`) |
 | Remote browser | `BROWSERBASE_API_KEY`, `BROWSERBASE_PROJECT_ID` | Browserbase. Needs a plan with keep-alive sessions |
@@ -67,6 +67,7 @@ GitLab, Stack Overflow, LeetCode, Codeforces, Dev.to, Hugging Face and npm need 
 ## Connect your AI
 
 **Inside Joyou:** add a key in **Settings → AI key**. When running locally you can also use a local model (Ollama, LM Studio) or sign in with ChatGPT.
+For Ollama, use `http://localhost:11434/v1`. On Linux with Docker, start Ollama with `OLLAMA_HOST=0.0.0.0` so the container can reach it, and keep port 11434 blocked in your firewall.
 
 **From your AI app:** use Joyou's MCP address, `<APP_URL>/api/mcp`.
 

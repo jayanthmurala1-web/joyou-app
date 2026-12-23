@@ -63,7 +63,7 @@ const SENIOR = /\b(senior|sr\.?|staff|principal|leads?|leaders?|leadership|manag
 // Not tech roles even when the title says "engineering", "test" or "analyst".
 const NON_TECH = /\b(sales|account (executive|manager)|business development|recruit(er|ing)|sourcer|talent|marketing|legal|counsel|paralegal|finance|financial|accountant|accounting|tax|payroll|deal|operations analyst|people|hr|human resources|technician|customer success|executive assistant|writer|editor|policy|commercial|procurement|asset management|operations|facilities|real estate|supply chain|program manager)\b/i;
 const HIGH_LEVEL = /\b(III|IV|V|VI|L5|L6|L7|E5|E6)\b/;
-const JUNIOR = /\b(new grad|graduate|entry[- ]level|junior|jr\.?|associate|early career|university|intern|internship|apprentice|residency|I)\b/i;
+const JUNIOR = /\b(new grad|graduate|entry[- ]level|junior|jr\.?|associate|early career|university|intern|internship|apprentice|residency|trainee|fresher|(?:sde|swe|engineer|developer|analyst)[- ]?1|I)\b/i;
 
 /** Smallest years-of-experience requirement mentioned ("3+ years", "2-4 years of experience"). */
 export function yearsRequired(text: string): { min: number; max: number } | null {

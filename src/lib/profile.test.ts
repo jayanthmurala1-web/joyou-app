@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Profile, WORK_AUTH, normalizeWorkAuth } from "./profile.ts";
+import { LEVELS, Profile, WORK_AUTH, levelsFor, normalizeWorkAuth } from "./profile.ts";
 
 const ok = {
   name: "Alex", phone: "", city: "Hyderabad", region: "Telangana", country: "India", workAuth: WORK_AUTH[0], targetRoles: "SWE", level: "Mid (3-5 yrs)",
@@ -27,4 +27,11 @@ test("work authorization is country-neutral, and values saved before that still 
   assert.equal(Profile.safeParse({ ...ok, workAuth: "Green card holder" }).data?.workAuth, WORK_AUTH[1]);
   assert.equal(normalizeWorkAuth("Will need visa sponsorship"), "Will need visa sponsorship");
   assert.equal(normalizeWorkAuth(undefined), undefined);
+});
+
+test("levelsFor: a new graduate isn't shown senior jobs by default; an unknown level sees everything", () => {
+  assert.deepEqual(levelsFor(LEVELS[0]), ["entry", "mid"]);
+  assert.deepEqual(levelsFor(LEVELS[1]), ["mid", "senior"]);
+  assert.equal(levelsFor(LEVELS[2]), undefined);
+  assert.equal(levelsFor(undefined), undefined);
 });

@@ -11,7 +11,7 @@ Joyou is an open-source job search and resume app for tech jobs in India. You br
 ## Why Joyou
 
 - **Open jobs only.** Jobs come straight from companies' own career boards (Greenhouse, Lever, Ashby) and are checked again every 6 hours. No LinkedIn or Indeed scraping.
-- **No invented experience.** Every resume bullet must cite a fact you own, such as a project, a role or a GitHub repo. Joyou rejects a bullet without a valid fact.
+- **Every line shows its proof.** Each resume bullet must cite a fact you own, such as a project, a role or a GitHub repo. Joyou rejects a bullet with no valid fact, or with numbers the fact doesn't have. The editor shows the fact under each bullet, so you can check the wording yourself.
 - **Your own AI.** Use an API key in the app, or connect Claude Code, Claude or ChatGPT to Joyou's MCP server.
 - **You stay in control.** Facts marked private are hidden from every AI. Final Submit clicks are blocked unless you allow them.
 - **You can run it yourself.** One Docker command, no account needed.
@@ -54,8 +54,8 @@ When you run Joyou yourself, your data stays in a database on your computer. It 
 
 ## Current limits
 
-- India only, tech jobs only, from 176 company boards.
-- Reading a resume or LinkedIn PDF needs a Gemini key set on the server (`GEMINI_API_KEY`), even if you use another AI for the rest.
+- India only, tech jobs only, from 192 company boards.
+- Reading a resume or LinkedIn PDF needs a Gemini key (add it in Settings), even if you use another AI for the rest.
 - There is no one-click desktop installer yet.
 
 ## Docs

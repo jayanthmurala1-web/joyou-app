@@ -74,6 +74,8 @@ test("numbers and user claims must come from the cited fact", () => {
   assert.ok(has(base([bullet(API.replace("40 endpoints", "45 endpoints"))]), /uses 45/));
   assert.ok(has(base([bullet(API.replace("so planning tools", "so 500 users"))]), /500/));
   assert.ok(has(base([bullet(API.replace("planning tools", "customers"))]), /claims "customers"/));
+  assert.ok(has(base([bullet(API.replace("planning tools", "faculty members"))]), /mentions faculty, members/));
+  assert.ok(!has(base([bullet(API)]), /mentions/));
   // "2,000" in the fact matches "2000" in the bullet; "users" is backed by the fact.
   assert.ok(!has(base([bullet(API), bullet("Grew a notes app to 2000 users within its first month by shipping weekly releases and fixing reported bugs quickly.", "f5")]), /doesn't contain|claims "users"/));
 });

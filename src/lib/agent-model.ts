@@ -3,7 +3,7 @@ import { gemini } from "./agent-gemini";
 import { openai } from "./agent-openai";
 import { claude } from "./agent-claude";
 import { chatgpt } from "./agent-chatgpt";
-import { activeAiKey, type AiProvider } from "./ai-keys";
+import { activeAiKey, reachableBaseUrl, type AiProvider } from "./ai-keys";
 import type { ObjectId } from "mongodb";
 
 // shortcut: one provider per server via AGENT_PROVIDER, no automatic fallback; add fallback when one provider's outages hurt users.
@@ -15,7 +15,7 @@ const providers = {
 
 /** A model for one saved connection. OpenAI and local servers use Chat Completions; ChatGPT sign-in uses the Responses API with the access token. */
 export const makeModel = (provider: AiProvider, key: string, model?: string, baseUrl?: string): Model =>
-  provider === "gemini" ? gemini(model, key) : provider === "claude" ? claude(model, key) : provider === "chatgpt" ? chatgpt(model, key) : openai(model, key, baseUrl);
+  provider === "gemini" ? gemini(model, key) : provider === "claude" ? claude(model, key) : provider === "chatgpt" ? chatgpt(model, key) : openai(model, key, reachableBaseUrl(baseUrl));
 
 /** The user's own saved key if they have one, else the server's configured provider; undefined when neither exists. */
 export async function agentModel(userId?: ObjectId): Promise<Model | undefined> {

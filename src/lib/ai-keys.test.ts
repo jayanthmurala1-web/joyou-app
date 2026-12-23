@@ -29,7 +29,7 @@ test("only the last 4 characters are ever shown", () => {
   assert.ok(isAiProvider("claude") && !isAiProvider("mistral"));
 });
 
-import { normalizeBaseUrl, LOCAL_ONLY } from "./ai-keys-core.ts";
+import { normalizeBaseUrl, reachableBaseUrl, LOCAL_ONLY } from "./ai-keys-core.ts";
 import { PLACEHOLDER_CLIENT, authorizeUrl, parseCallback } from "./chatgpt-core.ts";
 
 test("local server addresses: http(s) only, no secrets in the URL", () => {
@@ -111,4 +111,11 @@ test("ChatGPT event stream: a failed run or an empty stream throws", () => {
   assert.throws(() => parseResponsesStream(sse({ type: "response.failed", response: { error: { message: "quota" } } })), /quota/);
   assert.throws(() => parseResponsesStream(sse({ type: "error", message: "boom" })), /boom/);
   assert.throws(() => parseResponsesStream(""), /without an answer/);
+});
+
+test("reachableBaseUrl swaps only a loopback host, and only when an alias is set", () => {
+  assert.equal(reachableBaseUrl("http://localhost:11434/v1", "host.docker.internal"), "http://host.docker.internal:11434/v1");
+  assert.equal(reachableBaseUrl("http://127.0.0.1:1234/v1", "host.docker.internal"), "http://host.docker.internal:1234/v1");
+  assert.equal(reachableBaseUrl("http://localhost.example.com/v1", "host.docker.internal"), "http://localhost.example.com/v1");
+  assert.equal(reachableBaseUrl("http://localhost:11434/v1", ""), "http://localhost:11434/v1");
 });

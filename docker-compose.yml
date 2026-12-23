@@ -13,6 +13,7 @@ services:
       JOYOU_OAUTH_BIND: "0.0.0.0" # inside the container only; the published port above is loopback-only on your computer
       MONGODB_URI: mongodb://mongo:27017
       MONGODB_DB: joyou
+      JOYOU_HOST_ALIAS: host.docker.internal # lets a local model on your computer be reached as "localhost"
       APP_URL: http://localhost:${JOYOU_PORT:-3000}
       JOBS_API_URL: ${JOBS_API_URL:-http://jobs:8787}
       # Optional: put any of these in a .env file next to this one. AI keys can also be added later in Settings.
@@ -25,6 +26,8 @@ services:
       COMPOSIO_API_KEY: ${COMPOSIO_API_KEY:-}
       BROWSERBASE_API_KEY: ${BROWSERBASE_API_KEY:-}
       BROWSERBASE_PROJECT_ID: ${BROWSERBASE_PROJECT_ID:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # built in on Mac and Windows; Linux needs this line
     volumes:
       - joyou-data:/data
     depends_on:

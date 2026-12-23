@@ -8,7 +8,7 @@ import FitResume from "@/components/FitResume";
 import { Card, btn, btnGhost, input } from "@/components/ui";
 import type { Bullet, Job, Resume } from "@/lib/types";
 
-export default function Editor({ initial, job, facts }: { initial: Resume; job: Job; facts: { id: string; text: string }[] }) {
+export default function Editor({ initial, job, facts }: { initial: Resume; job: Job; facts: { id: string; text: string; detail: string }[] }) {
   const router = useRouter();
   const [r, setR] = useState<Resume>(() => structuredClone(initial));
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
@@ -40,6 +40,8 @@ export default function Editor({ initial, job, facts }: { initial: Resume; job: 
   // A bullet the user edits by hand is theirs; it no longer claims a fact link.
   const setBullet = (list: Bullet[], i: number, text: string) => { list[i] = { text }; };
 
+  // The fact behind a bullet, so the user can check the claim against what they wrote.
+  const proof = (id: string) => { const f = facts.find(x => x.id === id); return f ? `✓ Your fact: ${[f.text, f.detail].filter(Boolean).join("\n")}` : "✓ From a fact you have since deleted"; };
   const bulletList = (get: (d: Resume) => Bullet[]) => (
     <div className="space-y-3">
       {get(r).map((b, i) => (
@@ -49,7 +51,7 @@ export default function Editor({ initial, job, facts }: { initial: Resume; job: 
               onChange={e => update(d => setBullet(get(d), i, e.target.value))} />
             <button className="grid size-8 shrink-0 place-items-center rounded-full text-sage hover:bg-red-900/40 hover:text-red-200" aria-label={`Remove bullet ${i + 1}`} onClick={() => update(d => { get(d).splice(i, 1); })}>✕</button>
           </div>
-          <p className={`mt-1 text-[11px] ${b.factId ? "text-lime/80" : "text-sage/70"}`}>{b.factId ? "✓ Backed by your facts" : "Your words — make sure your facts support it"}</p>
+          <p className={`mt-1 whitespace-pre-line text-[11px] ${b.factId ? "text-lime/80" : "text-sage/70"}`}>{b.factId ? proof(b.factId) : "Your words — make sure your facts support it"}</p>
         </div>
       ))}
       <button className="rounded-full px-3 py-1 text-sm text-lime hover:bg-lime/10" onClick={() => update(d => { get(d).push({ text: "" }); })}>+ Add bullet</button>

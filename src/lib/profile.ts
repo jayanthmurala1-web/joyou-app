@@ -6,6 +6,9 @@ const LEGACY_AUTH: Record<string, (typeof WORK_AUTH)[number]> = { "US citizen": 
 /** Maps an old saved value to its new label; anything else is returned unchanged. */
 export const normalizeWorkAuth = (v: unknown) => (typeof v === "string" && LEGACY_AUTH[v]) || v;
 export const LEVELS = ["Entry level (0-2 yrs)", "Mid (3-5 yrs)", "Senior (6+ yrs)"] as const;
+/** Job levels to search for someone at this level, when nobody asked for specific ones. Jobs that state no level count as mid. */
+export const levelsFor = (level: unknown): ("entry" | "mid" | "senior")[] | undefined =>
+  level === LEVELS[0] ? ["entry", "mid"] : level === LEVELS[1] ? ["mid", "senior"] : undefined;
 export const WORKPLACES = ["Remote", "Hybrid", "Onsite"] as const;
 
 const text = (max: number) => z.string().trim().max(max);

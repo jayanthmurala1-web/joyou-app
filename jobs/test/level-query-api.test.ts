@@ -10,6 +10,9 @@ test("levelOf: title and years decide entry / mid / senior", () => {
   assert.equal(levelOf("Staff Engineer", ""), "senior");
   assert.equal(levelOf("Software Engineer", "5+ years of experience building APIs"), "senior");
   assert.equal(levelOf("New Grad Software Engineer", ""), "entry");
+  assert.equal(levelOf("SDE-1, Partner Engineering", ""), "entry");
+  assert.equal(levelOf("Principal Software Engineer 1", ""), "senior");
+  assert.equal(levelOf("Data Engineer 10x", ""), "mid");
   assert.equal(levelOf("Software Engineer, Intern", ""), "entry");
   assert.equal(levelOf("Software Engineer", "0-1 years of experience"), "entry");
   assert.equal(levelOf("Software Engineer", "2-4 years of experience"), "mid");

@@ -13,7 +13,7 @@ const Bang = () => (
 );
 
 const NOTES = [["now", "3 new jobs match you. All checked open this morning."], ["2m", "Your resume for Backend Engineer is ready. Every line cites a fact."], ["1h", "You got the interview! 🎉"]];
-const TICK = ["176 career boards read", "Closed jobs removed within hours", "Open tech jobs in India", "Every resume line cites a fact", "Private facts stay hidden from every AI", "You press Submit, never the AI"];
+const TICK = ["192 career boards read", "Closed jobs removed within hours", "Open tech jobs in India", "Every resume line cites a fact", "Private facts stay hidden from every AI", "You press Submit, never the AI"];
 const FACTS: Record<string, string> = {
   f_8c21: "Cut checkout latency 38% with a Redis price cache (GitHub: shop-api)",
   f_19ad: "Built GitHub OAuth sign-in used by 2,000 students (club app)",
@@ -38,8 +38,8 @@ const MSG: Record<string, [string, string]> = { read: ["AI can read your inbox a
 const COLS = [["applied", "Applied", [["Platform Engineer", "dev tools · Bengaluru"], ["Software Engineer II", "health · remote India"]]], ["interview", "Interview", [["Backend Engineer", "fintech · Bengaluru"]]], ["offer", "Offer", []]] as const;
 const FAQ = [
   ["Do I need Claude or ChatGPT?", "Connect the one you already use. Joyou gives it your facts and live jobs, and you approve what it can do."],
-  ["Will the AI make things up on my resume?", "It can't. Every line has to cite one of your facts, and a line without a valid fact is rejected before you see it."],
-  ["How do you know a job is still open?", "We read jobs straight from 176 companies' own career boards and check again every 6 hours. When a job leaves the board, it leaves Joyou."],
+  ["Will the AI make things up on my resume?", "Joyou makes that hard. Every line must cite one of your facts, and a line with no fact, or with numbers the fact doesn't have, is rejected. The editor shows the fact under each line, so check the wording before you send it."],
+  ["How do you know a job is still open?", "We read jobs straight from 192 companies' own career boards and check again every 6 hours. When a job leaves the board, it leaves Joyou."],
   ["Is it only for India?", "Yes, for now. Joyou finds jobs in India first. Other countries come later."],
 ];
 
@@ -241,7 +241,7 @@ export default function Landing({ signedIn = false }: { signedIn?: boolean }) {
       <main className="wrap">
         <section>
           <div className="facts reveal">
-            <div><b data-count="176">0</b><span>company career boards we read</span></div>
+            <div><b data-count="192">0</b><span>company career boards we read</span></div>
             <div><b data-count="6" data-suffix="h">0</b><span>between checks, closed jobs dropped</span></div>
             <div><b data-count="100" data-suffix="%">0</b><span>of resume lines tied to your facts</span></div>
             <div><b data-count="0">0</b><span>actions your AI takes without your OK</span></div>

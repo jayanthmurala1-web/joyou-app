@@ -35,6 +35,9 @@ const WEAK = /^(worked on|helped|responsible for|assisted|participated|involved 
 // Case-sensitive so "US" (the country) isn't read as "us".
 const PRONOUN = /\b(I|[Mm]e|[Mm]y|[Mm]ine|[Ww]e|us|[Oo]urs?)\b/;
 const SCALE = /\b(users?|customers?|clients?|revenue|downloads?|subscribers?)\b/i;
+// Who a line says was involved. Each must be in the cited fact: "120 students" must not become "120 students and faculty".
+const PEOPLE = /\b(students?|facult(?:y|ies)|professors?|teachers?|staff|employees?|engineers?|developers?|designers?|managers?|executives?|stakeholders?|interns?|volunteers?|members?|patients?|partners?|vendors?|investors?|enterprises?|startups?)\b/gi;
+const stem = (w: string) => w.toLowerCase().replace(/ies$/, "y").replace(/s$/, "");
 const CURRENT = /present|current|now/i;
 // Numbers as written, with thousands separators dropped ("2,000" == "2000").
 const nums = (s: string) => s.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) ?? [];
@@ -109,6 +112,9 @@ export function resumeProblems(r: ResumeInputT, facts: Map<string, string>, jd =
     if (extra.length) problems.push(`Bullet "${b.text.slice(0, 50)}" uses ${extra.join(", ")}, which its fact doesn't contain. Never estimate numbers; use the fact's numbers or leave them out.`);
     const scale = b.text.match(SCALE)?.[0];
     if (scale && !SCALE.test(fact)) problems.push(`Bullet "${b.text.slice(0, 50)}" claims "${scale}", but its fact doesn't. Page views and visits aren't users, customers or revenue.`);
+    const known = new Set((fact.match(PEOPLE) ?? []).map(stem));
+    const added = [...new Set((b.text.match(PEOPLE) ?? []).filter(w => !known.has(stem(w))))];
+    if (added.length) problems.push(`Bullet "${b.text.slice(0, 50)}" mentions ${added.join(", ")}, but its fact doesn't. Say only who the fact says.`);
   }
 
   // 4. Repetition: no content word (other than skill names) in more than 4 bullets.
@@ -161,6 +167,7 @@ them by what the job cares about most.
 STEP 3: TRUTH (NEVER BREAK)
 - Every bullet cites a fact_id and claims only what that fact says. Never invent skills, years, titles, employers, metrics, users, revenue, scale, certifications or cloud services.
 - Every number in a bullet must appear in its fact. If a number is missing, describe scope the fact does state, or leave it out. Never estimate.
+- Never add who used it or who was involved (students, staff, engineers, stakeholders) unless the fact says so.
 - Website visits or page views are not users, customers or revenue.
 - Keep real titles and dates. Label freelance as freelance and internships as internships. Never double-count overlapping months.
 - Never mention work authorization, visa status, age, or anything personal. Don't include name, email, phone or links: Joyou adds them.

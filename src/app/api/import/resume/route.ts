@@ -1,5 +1,7 @@
 import { ApiError } from "@google/genai";
+import { geminiKey } from "@/lib/ai-keys";
 import { db } from "@/lib/db";
+import { isBusy } from "@/lib/gemini-call";
 import { Cv, type CvT } from "@/lib/cv";
 import { saveCv } from "@/lib/cv-sync";
 import { ResumeReadError, cleanSkills, extractResume, isPdf, pdfLinks, toCv } from "@/lib/resume-import";
@@ -19,6 +21,9 @@ export async function POST(req: Request) {
   const buf = Buffer.from(await file.arrayBuffer());
   if (!isPdf(buf)) return Response.json({ error: "That isn't a PDF. Export your resume as PDF first." }, { status: 400 });
 
+  const key = await geminiKey(userId);
+  if (!key) return Response.json({ error: "Reading a PDF needs a Gemini key. Add one in Settings (Google AI Studio gives free ones), or type your details in." }, { status: 503 });
+
   // Each import is a paid AI call: cap it per user per day.
   const d = await db();
   const today = new Date().toISOString().slice(0, 10);
@@ -30,10 +35,11 @@ export async function POST(req: Request) {
 
   let extracted;
   try {
-    extracted = await extractResume(buf.toString("base64"), pdfLinks(buf));
+    extracted = await extractResume(buf.toString("base64"), pdfLinks(buf), key);
   } catch (e) {
     if (e instanceof ResumeReadError) return Response.json({ error: e.message }, { status: 422 });
-    if (e instanceof ApiError || e instanceof SyntaxError) return Response.json({ error: "The resume reader is busy. Try again in a minute." }, { status: 503 });
+    if (e instanceof ApiError && [400, 401, 403].includes(e.status)) return Response.json({ error: "Gemini rejected the key or the file. Check your Gemini key in Settings, then try again." }, { status: 422 });
+    if (isBusy(e) || e instanceof ApiError || e instanceof SyntaxError) return Response.json({ error: "The resume reader is busy. Try again in a minute." }, { status: 503 });
     throw e;
   }
 

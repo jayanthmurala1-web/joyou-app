@@ -11,8 +11,8 @@ export default async function EditResume({ params }: { params: Promise<{ id: str
   const userId = (await currentUserId())!;
   const [{ job, resume }, facts] = await Promise.all([
     resumeForJob(userId, id),
-    db().then(d => d.collection("facts").find({ userId }, { projection: { text: 1 } }).toArray()),
+    db().then(d => d.collection("facts").find({ userId }, { projection: { text: 1, detail: 1 } }).toArray()),
   ]);
   if (!job || !resume) notFound();
-  return <Editor initial={JSON.parse(JSON.stringify(resume))} job={JSON.parse(JSON.stringify(job))} facts={facts.map(f => ({ id: f._id.toString(), text: String(f.text) }))} />;
+  return <Editor initial={JSON.parse(JSON.stringify(resume))} job={JSON.parse(JSON.stringify(job))} facts={facts.map(f => ({ id: f._id.toString(), text: String(f.text), detail: String(f.detail ?? "") }))} />;
 }

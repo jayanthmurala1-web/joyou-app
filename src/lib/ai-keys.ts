@@ -6,7 +6,7 @@ const db = async () => (await import("./db")).db();
 
 // The user's own AI key. One per provider, stored encrypted; users.aiProvider says which one Joyou uses.
 // The key is never returned to the browser: the list shows only the last 4 characters.
-export { AI_PROVIDERS, LOCAL_ONLY, isAiProvider, keyShapeProblem, last4, normalizeBaseUrl, type AiProvider } from "./ai-keys-core";
+export { AI_PROVIDERS, LOCAL_ONLY, isAiProvider, keyShapeProblem, last4, normalizeBaseUrl, reachableBaseUrl, type AiProvider } from "./ai-keys-core";
 import { isAiProvider, last4, type AiProvider } from "./ai-keys-core";
 
 export async function saveAiKey(userId: ObjectId, provider: AiProvider, key: string, model?: string, baseUrl?: string) {
@@ -28,7 +28,8 @@ export async function saveChatGptCredential(userId: ObjectId, c: import("./chatg
 export async function removeAiKey(userId: ObjectId, provider: AiProvider) {
   const d = await db();
   await d.collection("ai_keys").deleteOne({ userId, provider });
-  await d.collection("users").updateOne({ _id: userId, aiProvider: provider }, { $unset: { aiProvider: "" } });
+  const next = await d.collection("ai_keys").findOne({ userId }, { sort: { savedAt: -1 }, projection: { provider: 1 } }); // fall back to another saved one
+  await d.collection("users").updateOne({ _id: userId, aiProvider: provider }, next ? { $set: { aiProvider: next.provider } } : { $unset: { aiProvider: "" } });
 }
 
 /** For the Settings screen: what is saved, never the key itself. */
@@ -46,6 +47,12 @@ export async function canUseAgent(userId: ObjectId, agentAccess: unknown) {
   if (agentAccess) return true;
   if (!(await import("./local")).isLocalMode()) return false;
   return !!(await listAiKeys(userId)).active;
+}
+
+/** Reading PDFs always uses Gemini: the user's saved Gemini key (even when another AI is in use), else the server's. */
+export async function geminiKey(userId: ObjectId) {
+  const row = await (await db()).collection("ai_keys").findOne({ userId, provider: "gemini" });
+  return row?.keyEnc ? decrypt(String(row.keyEnc)) : process.env.GEMINI_API_KEY || undefined;
 }
 
 /** The key Joyou should use for this user, decrypted, or undefined when they saved none. */

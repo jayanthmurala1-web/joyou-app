@@ -1,9 +1,10 @@
 import { inflateSync } from "node:zlib";
-import { ApiError, FinishReason, GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { FinishReason, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
+import { geminiCall } from "./gemini-call.ts";
 import { Achievement, Cv, EXP_TYPES, Education, Experience, Project, Url, newId, type CvT } from "./cv.ts";
 
-// The one AI call Joyou pays for: read an uploaded resume PDF into the user's career record (the same shape onboarding
+// Read an uploaded resume PDF into the user's career record (the same shape onboarding
 // collects), so the user reviews and fixes it instead of typing everything.
 const s = z.string();
 const Extracted = z.object({
@@ -50,25 +51,17 @@ export function pdfLinks(buf: Buffer): string[] {
   return [...new Set(found.map(u => u.trim()).filter(u => /^(https?:\/\/|mailto:)\S+$/i.test(u) && u.length < 300))].slice(0, 40);
 }
 
-export async function extractResume(pdfBase64: string, links: string[] = []): Promise<ExtractedT> {
-  // 50s per try, one retry on a Gemini timeout/overload: both fit inside the import route's 120s limit.
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY, httpOptions: { timeout: 50_000 } });
-  // Pinned: on 2026-11-02 the -latest alias and 3.7/3.8 Flash timed out; 3.5 Flash answered in ~2s.
-  // On 2026-11-19 3.5 Flash returned 503 "high demand" and 504s for minutes, so a busy model falls back to 3.5 Flash-Lite (2.5 Flash is closed to new users).
-  const call = (model = "gemini-3.5-flash") => ai.models.generateContent({
-    model,
+export async function extractResume(pdfBase64: string, links: string[], apiKey: string): Promise<ExtractedT> {
+  const res = await geminiCall(apiKey, {
     contents: [
       { inlineData: { mimeType: "application/pdf", data: pdfBase64 } },
       { text: `Copy this resume into the career record.${links.length ? `\nHyperlinks in this PDF, in document order (match each to the contact field, role, project or achievement it sits next to; leave a field empty if unsure):\n${links.join("\n")}` : ""}` },
     ],
     config: {
       systemInstruction: SYSTEM, responseMimeType: "application/json", responseJsonSchema: z.toJSONSchema(Extracted),
-      // Copying fields needs little reasoning. 3.x takes a level; 2.5 takes a token budget (0 = off).
-      thinkingConfig: model.startsWith("gemini-2.") ? { thinkingBudget: 0 } : { thinkingLevel: ThinkingLevel.LOW },
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW }, // copying fields needs little reasoning
     },
   });
-  const busy = (e: unknown) => (e instanceof ApiError && [429, 500, 503, 504].includes(e.status)) || (e instanceof Error && /timed? ?out|abort/i.test(e.message));
-  const res = await call().catch(e => { if (busy(e)) return call("gemini-3.5-flash-lite"); throw e; });
   const reason = res.candidates?.[0]?.finishReason;
   if (reason === FinishReason.SAFETY || reason === FinishReason.PROHIBITED_CONTENT) throw new ResumeReadError("This file couldn't be read. Try a different PDF.");
   if (reason === FinishReason.MAX_TOKENS) throw new ResumeReadError("Couldn't read this resume fully. Try a shorter PDF.");

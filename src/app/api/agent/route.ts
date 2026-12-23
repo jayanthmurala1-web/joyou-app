@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { runAgent, type Event } from "@/lib/agent";
 import { agentModel } from "@/lib/agent-model";
 import { canUseAgent } from "@/lib/ai-keys";
+import { isBusy } from "@/lib/gemini-call";
 import { rateLimit } from "@/lib/rate-limit";
 import { currentUserId, unauthorized } from "@/lib/session";
 
@@ -38,9 +39,9 @@ export async function POST(req: Request) {
         await runAgent(userId, parsed.data.messages.map(m => m.role === "user" ? { role: "user", text: m.text } : { role: "model", text: m.text }), model, emit);
       } catch (e) {
         console.error("agent failed", e);
-        // 429 = the AI provider's quota, not a bug: say so instead of a vague error.
-        const quota = (e as { status?: number })?.status === 429;
-        emit({ type: "error", error: quota ? "The AI service is at its usage limit right now. Try again in a few minutes." : "The agent hit an error. Try again." });
+        // Quota or overload at the AI provider is not a bug: say so instead of a vague error.
+        const status = (e as { status?: number })?.status, quota = status === 429;
+        emit({ type: "error", error: quota ? "The AI service is at its usage limit right now. Try again in a few minutes." : isBusy(e) || (status ?? 0) >= 500 ? "Your AI provider is overloaded right now. Try again in a few minutes, or pick another AI in Settings." : status === 401 || status === 403 ? "Your AI provider rejected the key. Check it in Settings." : "The agent hit an error. Try again." });
       }
       if (open) try { ctrl.close(); } catch {}
     },
