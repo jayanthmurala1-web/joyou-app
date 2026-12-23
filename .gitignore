@@ -1,0 +1,8 @@
+node_modules/
+# Private working notes for the maintainer's AI assistant
+CLAUDE.md
+.next/
+.env*.local
+.env
+next-env.d.ts
+*.tsbuildinfo

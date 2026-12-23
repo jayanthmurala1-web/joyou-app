@@ -1,0 +1,6 @@
+Joyou
+
+The "Sign in with ChatGPT" flow (src/lib/chatgpt-core.ts, src/lib/chatgpt-auth.ts) and the
+"add your own model connection" design follow n8n's Nod, https://github.com/n8n-io/nod,
+Copyright 2026 n8n GmbH, licensed under the Apache License 2.0
+(http://www.apache.org/licenses/LICENSE-2.0).

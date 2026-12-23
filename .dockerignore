@@ -1,0 +1,9 @@
+node_modules
+jobs
+.next
+.git
+.env
+.env.*
+!.env.example
+*.log
+_*.mjs

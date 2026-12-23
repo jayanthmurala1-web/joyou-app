@@ -1,0 +1,25 @@
+name: Collect jobs
+# Runs the collector every 6 hours. A failed run emails the repo owner (GitHub's default for failed workflows).
+# Needs the repository secret MONGODB_URI and the repository variable COLLECT_ENABLED=true. Optional secrets: MONGODB_DB, COLLECT_COUNTRIES (default IN).
+on:
+  schedule: [{ cron: "17 */6 * * *" }]
+  workflow_dispatch:
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Forks and fresh clones have no database yet, so the schedule stays off until this repository variable is set.
+    if: github.event_name == 'workflow_dispatch' || vars.COLLECT_ENABLED == 'true'
+    defaults:
+      run: { working-directory: jobs }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: jobs/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run collect
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          MONGODB_DB: ${{ secrets.MONGODB_DB }}
+          COLLECT_COUNTRIES: ${{ secrets.COLLECT_COUNTRIES }}

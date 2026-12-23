@@ -1,0 +1,35 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: # placeholders: the build only checks that they exist
+      JOYOU_LOCAL: "1"
+      MONGODB_URI: mongodb://build
+      TOKEN_ENC_KEY: build
+      APP_URL: http://localhost:3000
+      JOBS_API_URL: http://localhost:8787
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  jobs-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: jobs }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: jobs/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test

@@ -1,0 +1,26 @@
+{
+  "name": "joyou-jobs",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "description": "Joyou Jobs: collects open jobs from company job boards every day and serves them over a small public API.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "collect": "node src/collector/run.ts",
+    "dev": "node src/api/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.5",
+    "mongodb": "^7.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}

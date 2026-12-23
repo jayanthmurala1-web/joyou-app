@@ -1,0 +1,80 @@
+# Self-host Joyou: docker compose up -d   then open http://localhost:3000
+# Everything is published on 127.0.0.1 only. Local mode has NO login, so never publish these ports to a network.
+name: joyou
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${JOYOU_PORT:-3000}:3000"
+      - "127.0.0.1:1455:1455" # "Sign in with ChatGPT" calls back here
+    environment:
+      JOYOU_LOCAL: "1"
+      JOYOU_OAUTH_BIND: "0.0.0.0" # inside the container only; the published port above is loopback-only on your computer
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: joyou
+      APP_URL: http://localhost:${JOYOU_PORT:-3000}
+      JOBS_API_URL: ${JOBS_API_URL:-http://jobs:8787}
+      # Optional: put any of these in a .env file next to this one. AI keys can also be added later in Settings.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AGENT_PROVIDER: ${AGENT_PROVIDER:-gemini}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AUTH_GITHUB_ID: ${AUTH_GITHUB_ID:-}
+      AUTH_GITHUB_SECRET: ${AUTH_GITHUB_SECRET:-}
+      COMPOSIO_API_KEY: ${COMPOSIO_API_KEY:-}
+      BROWSERBASE_API_KEY: ${BROWSERBASE_API_KEY:-}
+      BROWSERBASE_PROJECT_ID: ${BROWSERBASE_PROJECT_ID:-}
+    volumes:
+      - joyou-data:/data
+    depends_on:
+      mongo: { condition: service_healthy }
+      jobs: { condition: service_started, required: false }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/jobs"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck: # not published to the host: only the other containers can reach it
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+
+  # Your own jobs service + collector (the jobs folder). Start with:
+  #   docker compose --profile jobs up -d
+  # Skip it once you point JOBS_API_URL at a hosted Joyou Jobs API.
+  jobs:
+    profiles: ["jobs"]
+    build: ${JOBS_SRC:-./jobs}
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: joyou_jobs
+      PORT: "8787"
+    depends_on:
+      mongo: { condition: service_healthy }
+
+  jobs-collector:
+    profiles: ["jobs"]
+    build: ${JOBS_SRC:-./jobs}
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: joyou_jobs
+      COLLECT_COUNTRIES: ${COLLECT_COUNTRIES:-IN}
+    # Collect now, then every 6 hours. A failed run is retried at the next round.
+    command: ["sh", "-c", "while true; do node src/collector/run.ts || true; sleep 21600; done"]
+    depends_on:
+      mongo: { condition: service_healthy }
+
+volumes:
+  joyou-data:
+  mongo-data:

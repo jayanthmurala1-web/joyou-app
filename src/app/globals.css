@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Joyou brand tokens (see the brand board): use as bg-night, text-lime, font-display, etc. */
+@theme {
+  --color-night: #0F1511;
+  --color-moss: #1A241C;
+  --color-pine: #24402C;
+  --color-fern: #3E8E55;
+  --color-sage: #C8CB9C;
+  --color-lime: #C6F432;
+  --color-paper: #EEF0E6;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body { @apply bg-slate-50 text-slate-900 antialiased; }
+
+/* Print only the resume, at full A4 size (India). */
+@page { size: A4; margin: 0; }
+@media print {
+  body * { visibility: hidden; }
+  #resume-print, #resume-print * { visibility: visible; }
+  #resume-print { position: absolute; inset: 0 auto auto 0; width: 210mm; overflow: visible; box-shadow: none; border-radius: 0; }
+  #resume-print article { zoom: 1 !important; box-shadow: none; }
+}
+
+/* Logged-in app is dark. Old slate/indigo/white classes are remapped here so every page follows the brand.
+   shortcut: palette remap instead of rewriting each page's classes; rename classes when a page is redesigned. */
+.app {
+  --logo-bang: #C6F432;
+  --color-white: #1A241C;
+  --color-slate-50: #172019; --color-slate-100: #212d24; --color-slate-200: #ffffff12; --color-slate-300: #ffffff24;
+  --color-slate-400: #7d8572; --color-slate-500: #9aa08a; --color-slate-600: #b9bca3; --color-slate-700: #d6d9c6;
+  --color-slate-800: #EEF0E6; --color-slate-900: #EEF0E6;
+  --color-indigo-50: #C6F4321a; --color-indigo-100: #C6F43226; --color-indigo-200: #C6F4324d;
+  --color-indigo-500: #C6F432; --color-indigo-600: #C6F432; --color-indigo-700: #d6fa66;
+  --color-red-50: #ff6b6b1a; --color-red-100: #ff6b6b26; --color-red-300: #ff6b6b66;
+  --color-red-600: #ff8f86; --color-red-700: #ffa39b; --color-red-800: #ffb8b2;
+  --color-green-100: #3E8E5540; --color-green-600: #8fd6a4; --color-green-700: #8fd6a4; --color-green-800: #a6e3b8;
+  --color-amber-100: #f5be4626; --color-amber-600: #f5c86a; --color-amber-700: #f5c86a; --color-amber-800: #f8d58e;
+  color-scheme: dark;
+}
+/* Native dropdown lists ignore color-scheme on Windows Chrome and render light text on white; paint them dark. */
+.app select, .app option { background-color: #172019; color: #EEF0E6; }
+/* The resume preview is real paper: put the light colors back. */
+.app .paper {
+  --color-white: #ffffff; --color-slate-400: #90a1b9; --color-slate-500: #62748e; --color-slate-600: #45556c;
+  color-scheme: light;
+}
