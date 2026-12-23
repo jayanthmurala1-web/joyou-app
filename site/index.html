@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joyou: open-source job search that uses your own AI</title>
+<meta name="description" content="Joyou finds open tech jobs in India on companies' own career boards. Your own AI writes a resume for each one, and every line cites something you really did. Free and open source.">
+<meta property="og:title" content="Joyou: open-source job search that uses your own AI">
+<meta property="og:description" content="Open tech jobs in India, and resumes where every line cites something you really did. Runs on your own computer.">
+<meta property="og:image" content="https://joyou-iota.vercel.app/jobs.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.png">
+<style>
+@font-face{font-family:Display;src:url(/display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Body;src:url(/body.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--night:#0F1511;--moss:#1A241C;--pine:#24402C;--sage:#C8CB9C;--lime:#C6F432;--paper:#EEF0E6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--paper);font:17px/1.6 Body,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Display,system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,60px)}h2{font-size:clamp(28px,3.6vw,42px)}h3{font-size:21px}
+p{margin:0;max-width:62ch}a{color:inherit}
+.w{max-width:1160px;margin:auto;padding-inline:max(20px,4vw)}
+nav,.row,.btns,footer .w{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{justify-content:space-between;padding-block:20px}nav svg{height:38px;display:block}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:99px;font-weight:600;text-decoration:none;background:var(--lime);color:var(--night)}
+.btn.alt{background:none;color:var(--paper);box-shadow:inset 0 0 0 1px #ffffff38}.btn:hover{filter:brightness(1.08)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+header{overflow:hidden;background:radial-gradient(70% 90% at 85% 0,#3E8E5566,transparent),radial-gradient(60% 80% at 0 60%,var(--pine),transparent)}
+.hero{padding-block:clamp(40px,7vw,84px) 0;display:grid;gap:22px}
+.lede{font-size:clamp(18px,1.6vw,20px);color:var(--sage)}
+.shot{display:block;width:100%;height:auto;margin-top:22px;border-radius:18px 18px 0 0;box-shadow:0 0 0 1px #ffffff1f,0 -20px 80px #0008}
+section{padding-block:clamp(56px,8vw,104px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:36px;margin-top:36px}.cols p,.sub{color:var(--sage);margin-top:10px}
+.light{background:var(--paper);color:var(--night)}.light .sub{color:#3d4a3f}
+.proof{display:grid;gap:14px;margin-top:36px}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;background:#fff}
+.pair>div{padding:22px 24px}.pair>div+div{background:#dfe8cf}.pair b{display:block;font-size:14px;color:#3f5a45;margin-bottom:4px}
+.pair.no>div+div{background:#f3d9d3}.pair.no b{color:#7c3024}
+pre{margin:24px 0 0;padding:20px;border-radius:14px;background:var(--moss);overflow-x:auto;font:15px/1.8 ui-monospace,Consolas,monospace}
+.setup{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:start}ol{margin:0;padding-left:22px;display:grid;gap:14px}ol::marker,li::marker{color:var(--lime);font-weight:700}
+button.btn{border:0;font:inherit;font-weight:600;cursor:pointer;margin-top:14px}
+dl{margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px 48px}dt{font-weight:650}dd{margin:6px 0 0;color:var(--sage)}
+.band{background:var(--pine)}footer{border-top:1px solid #ffffff1a;padding-block:28px;color:var(--sage);font-size:15px}footer .w{justify-content:space-between}
+@media(max-width:760px){.pair,.setup{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+<div class="w">
+<nav aria-label="Main"><a href="/" aria-label="Joyou home"><svg viewBox="0 0 628 330" role="img" aria-label="Joyou"><path transform="translate(0 0) rotate(-7 60.7 196.7)" d="M48.8 289.4L48.8 289.4Q46.1 289.4 43.3 289.1Q40.4 288.8 37.5 288.4L37.5 288.4L34.8 259.6Q42.9 260.0 46.3 257.2Q49.7 254.4 49.7 246.2L49.7 246.2L49.7 144.1L83.7 144.1L83.7 248.1Q83.7 259.4 81.1 267.3Q78.4 275.2 73.6 280.1Q68.8 285.0 62.5 287.2Q56.2 289.4 48.8 289.4ZM66.5 136.1L66.5 136.1Q56.8 136.1 51.7 132.0Q46.5 128.0 46.5 120.2L46.5 120.2Q46.5 112.2 51.7 108.1Q56.8 104.0 66.5 104.0L66.5 104.0Q76.3 104.0 81.5 108.2Q86.6 112.4 86.6 120.2L86.6 120.2Q86.6 127.7 81.5 131.9Q76.3 136.1 66.5 136.1Z" fill="currentColor"/><path transform="translate(0 -12) rotate(6 144.5 199.6)" d="M144.2 257.9L144.2 257.9Q128.2 257.9 115.8 251.5Q103.4 245.1 96.5 232.2Q89.6 219.3 89.6 199.8L89.6 199.8Q89.6 179.4 96.8 166.5Q104.0 153.6 116.5 147.4Q129.0 141.2 144.8 141.2L144.8 141.2Q161.2 141.2 173.5 147.6Q185.7 154.0 192.6 166.9Q199.4 179.8 199.4 199.6L199.4 199.6Q199.4 219.9 192.1 232.8Q184.9 245.8 172.4 251.8Q159.9 257.9 144.2 257.9ZM145 232.9L145 232.9Q151.5 232.9 155.9 229.3Q160.3 225.6 162.6 218.5Q164.9 211.3 164.9 201.4L164.9 201.4Q164.9 190.5 162.4 183.1Q159.9 175.6 155.2 171.6Q150.5 167.6 143.7 167.6L143.7 167.6Q137.4 167.6 133.0 171.3Q128.6 175.0 126.3 182.1Q124 189.3 124 199.3L124 199.3Q124 215.3 129.6 224.1Q135.1 232.9 145 232.9Z" fill="currentColor"/><path transform="translate(0 8) rotate(-5 253.0 215.9)" d="M245.0 287.8L245.0 287.8Q238.7 287.8 231.1 286.7Q223.5 285.7 216.0 283.4Q208.4 281.0 201.9 277.5L201.9 277.5L209.7 243.2Q217.2 250.4 226.6 253.3Q235.9 256.3 243.3 256.3L243.3 256.3Q253.6 256.3 260.6 252.2Q267.6 248.1 271.2 240.2Q274.8 232.3 274.8 221.0L274.8 221.0L274.8 201.7L272.9 201.7Q272.5 216.4 268.2 225.7Q263.9 235.1 256.5 239.5Q249.2 243.9 239.5 243.9L239.5 243.9Q227.5 243.9 219.7 237.8Q211.8 231.7 207.8 219.5Q203.8 207.3 203.8 189.1L203.8 189.1L203.8 144.1L237.6 144.1L237.6 180.2Q237.6 198.1 241.4 206.3Q245.2 214.5 253.4 214.5L253.4 214.5Q257.6 214.5 260.8 212.3Q264.1 210.1 266.2 205.5Q268.3 201.0 269.3 194.2Q270.4 187.4 270.4 178.4L270.4 178.4L270.4 144.1L304.2 144.1L304.2 222.2Q304.2 233.6 301.9 243.6Q299.6 253.5 294.9 261.6Q290.3 269.7 283.3 275.6Q276.3 281.5 266.7 284.6Q257.1 287.8 245.0 287.8Z" fill="currentColor"/><path transform="translate(0 -14) rotate(7 364.1 199.6)" d="M363.8 257.9L363.8 257.9Q347.9 257.9 335.5 251.5Q323.1 245.1 316.1 232.2Q309.2 219.3 309.2 199.8L309.2 199.8Q309.2 179.4 316.5 166.5Q323.7 153.6 336.2 147.4Q348.7 141.2 364.4 141.2L364.4 141.2Q380.8 141.2 393.1 147.6Q405.4 154.0 412.2 166.9Q419.0 179.8 419.0 199.6L419.0 199.6Q419.0 219.9 411.8 232.8Q404.6 245.8 392.1 251.8Q379.6 257.9 363.8 257.9ZM364.7 232.9L364.7 232.9Q371.2 232.9 375.6 229.3Q380.0 225.6 382.3 218.5Q384.6 211.3 384.6 201.4L384.6 201.4Q384.6 190.5 382.1 183.1Q379.6 175.6 374.8 171.6Q370.1 167.6 363.4 167.6L363.4 167.6Q357.1 167.6 352.7 171.3Q348.3 175.0 346.0 182.1Q343.7 189.3 343.7 199.3L343.7 199.3Q343.7 215.3 349.2 224.1Q354.8 232.9 364.7 232.9Z" fill="currentColor"/><path transform="translate(0 4) rotate(-6 475.3 201.0)" d="M459.4 257.9L459.4 257.9Q441.3 257.9 432.6 245.3Q423.9 232.7 423.9 206.7L423.9 206.7L423.9 144.1L457.9 144.1L457.9 206.3Q457.9 218.5 461.4 223.3Q464.8 228.1 471.3 228.1L471.3 228.1Q476.0 228.1 479.8 225.7Q483.7 223.3 486.7 218.4Q489.6 213.4 491.2 205.7Q492.8 197.9 492.8 187.0L492.8 187.0L492.8 144.1L526.8 144.1L526.8 205.0L526.8 255L497.8 255L497.8 211.7L496.3 211.7Q495.1 227.9 490.7 238.1Q486.2 248.3 478.5 253.1Q470.7 257.9 459.4 257.9Z" fill="currentColor"/><path transform="translate(0 -6) rotate(10 556.2 187.1)" d="M566.3 210.9L542.9 210.9L536.0 116.4L573.2 116.4L566.3 210.9ZM556.0 257.7L556.0 257.7Q545.3 257.7 539.9 253.1Q534.5 248.5 534.5 238.8L534.5 238.8Q534.5 229.0 539.9 224.3Q545.3 219.7 556.0 219.7L556.0 219.7Q566.9 219.7 572.3 224.3Q577.8 229.0 577.8 238.8L577.8 238.8Q577.8 257.7 556.0 257.7Z" fill="#C6F432"/></svg></a><a class="btn alt" href="https://github.com/jayanthmurala1-web/joyou-app">View on GitHub</a></nav>
+<div class="hero">
+<h1>Open jobs only. Resumes that are really you.</h1>
+<p class="lede">Joyou finds tech jobs in India on companies' own career boards. The AI you already use writes a resume for each one, and every line has to cite something you really did.</p>
+<div class="btns"><a class="btn" href="#install">Install Joyou</a><a class="btn alt" href="https://github.com/jayanthmurala1-web/joyou-app">See the code</a></div>
+<p class="sub" style="margin:0;font-size:15px">Free and open source. Runs on your computer. No account.</p>
+<img class="shot" src="/jobs.png" width="1440" height="900" alt="The Joyou jobs page, with filters for job type, workplace and experience beside a list of open tech jobs in India">
+</div>
+</div>
+</header>
+<main>
+<section class="light"><div class="w">
+<h2>Your AI can't invent your career</h2>
+<p class="sub">You give Joyou facts about your work. Each resume line must point to one of them, or Joyou rejects it.</p>
+<div class="proof">
+<div class="pair"><div><b>Resume line</b>Cut report time from 9 seconds to 2 seconds by adding indexes for 4 slow database queries in PostgreSQL.</div><div><b>Saved: matches your fact</b>Tuned 4 slow PostgreSQL queries with indexes, cutting report time from 9 seconds to 2 seconds.</div></div>
+<div class="pair no"><div><b>Resume line</b>Led a team of 12 engineers and grew revenue by 40 percent.</div><div><b>Rejected</b>No fact of yours says this.</div></div>
+</div>
+<p class="sub" style="font-size:15px">Example data.</p>
+</div></section>
+<section><div class="w">
+<h2>What you get</h2>
+<div class="cols">
+<div><h3>Jobs that are still open</h3><p>Read from 176 companies' own career boards and checked again every 6 hours while Joyou is running. Closed jobs drop off.</p></div>
+<div><h3>Your own AI</h3><p>Use a Gemini, OpenAI or Claude key, a local model, or connect Claude Code.</p></div>
+<div><h3>One-page resumes</h3><p>Six templates, a keyword check, and export to PDF or LaTeX.</p></div>
+<div><h3>A fit check first</h3><p>Joyou tells you to apply or skip before a resume gets written.</p></div>
+<div><h3>A tracker</h3><p>See what you applied to, who can refer you, and what comes next.</p></div>
+<div><h3>Your data stays yours</h3><p>It lives in a database on your computer. Facts you mark private are hidden from every AI.</p></div>
+</div>
+</div></section>
+<section class="band" id="install"><div class="w setup">
+<div><h2>Install it with three commands</h2><p class="sub">You need <a href="https://docs.docker.com/get-docker/">Docker</a> and Git.</p>
+<pre id="cmd">git clone https://github.com/jayanthmurala1-web/joyou-app.git joyou
+cd joyou
+docker compose --profile jobs up -d --build</pre>
+<button class="btn" id="copy" type="button">Copy commands</button></div>
+<ol><li>Run the commands. The first build takes a few minutes.</li><li>Open <b>localhost:3000</b>. Jobs appear within a couple of minutes.</li><li>Add your AI key in Settings and your work in My facts.</li><li>Pick a job and ask your AI for a resume.</li></ol>
+</div></section>
+<section><div class="w">
+<h2>Good to know</h2>
+<dl>
+<div><dt>Is it free?</dt><dd>Yes. The code is free under AGPL-3.0. You pay your AI provider for what you use, or run a local model.</dd></div>
+<div><dt>Does it apply for me?</dt><dd>No. You apply yourself. An optional browser can fill in forms, but Submit is blocked unless you allow it.</dd></div>
+<div><dt>Why only India?</dt><dd>It's early. Joyou covers tech jobs in India first.</dd></div>
+<div><dt>Is there a normal installer?</dt><dd>Not yet. For now it needs Docker, so it suits people who are comfortable with a terminal.</dd></div>
+</dl>
+</div></section>
+</main>
+<footer><div class="w"><span>© 2026 Jayanth Murala. This page uses no cookies or tracking.</span><span class="row"><a href="https://github.com/jayanthmurala1-web/joyou-app">GitHub</a><a href="https://github.com/jayanthmurala1-web/joyou-app/issues">Report a problem</a><a href="https://github.com/jayanthmurala1-web/joyou-app/blob/main/LICENSE">License</a></span></div></footer>
+<script>
+document.getElementById("copy").onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); b.textContent = "Copied"; }
+  catch { b.textContent = "Select the text to copy"; }
+  setTimeout(() => { b.textContent = "Copy commands"; }, 2000);
+};
+</script>
+</body>
+</html>

@@ -242,7 +242,7 @@ export default function Landing({ signedIn = false }: { signedIn?: boolean }) {
         <section>
           <div className="facts reveal">
             <div><b data-count="176">0</b><span>company career boards we read</span></div>
-            <div><b data-count="8" data-suffix="h">0</b><span>between checks, closed jobs dropped</span></div>
+            <div><b data-count="6" data-suffix="h">0</b><span>between checks, closed jobs dropped</span></div>
             <div><b data-count="100" data-suffix="%">0</b><span>of resume lines tied to your facts</span></div>
             <div><b data-count="0">0</b><span>actions your AI takes without your OK</span></div>
           </div>
