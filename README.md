@@ -4,6 +4,8 @@
 
 <p align="center"><b>Your AI. Your real work. A tailored resume for every open job.</b></p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/jayanthmurala1-web-joyou-app-6a64g8?v=838b8a99bedc4b08efdc7ccf9536ad1b)](https://m8ven.ai/mcp/jayanthmurala1-web-joyou-app-6a64g8?s=readme)
+
 ![Joyou jobs page](docs/images/jobs.png)
 
 Joyou is an open-source job search and resume app for tech jobs in India. You bring your own AI (Claude, ChatGPT, Gemini, or a local model). Joyou gives it live jobs and verified facts about your work, and checks every resume it writes.
